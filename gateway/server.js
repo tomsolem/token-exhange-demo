@@ -18,10 +18,25 @@ const CLIENT_ID = process.env.GATEWAY_CLIENT_ID || 'gateway';
 const CLIENT_SECRET = process.env.GATEWAY_CLIENT_SECRET;
 const SUBJECT_ISSUER = process.env.KEYCLOAK_IDP_ALIAS || 'entra';
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || 'http://localhost:3000';
+// Client ID of the "Backend API" Entra app registration. Keycloak verifies the signature,
+// issuer and expiry of the Entra token but ignores its audience for JWT subject tokens,
+// so the gateway only forwards tokens that were issued for this API.
+const ENTRA_API_AUDIENCE = process.env.ENTRA_API_AUDIENCE;
 
 if (!CLIENT_SECRET) {
   console.error('GATEWAY_CLIENT_SECRET is required');
   process.exit(1);
+}
+
+function hasExpectedAudience(token) {
+  if (!ENTRA_API_AUDIENCE) return true;
+  try {
+    const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8'));
+    const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+    return aud.includes(ENTRA_API_AUDIENCE) || aud.includes(`api://${ENTRA_API_AUDIENCE}`);
+  } catch {
+    return false;
+  }
 }
 
 // Cache exchanged tokens (keyed by a hash of the subject token) until shortly before they expire.
@@ -100,6 +115,13 @@ const server = http.createServer(async (req, res) => {
       const match = (req.headers.authorization || '').match(/^Bearer\s+(.+)$/i);
       if (!match) {
         return send(res, 401, { error: 'unauthorized', message: 'Missing Entra ID bearer token' });
+      }
+
+      if (!hasExpectedAudience(match[1])) {
+        return send(res, 401, {
+          error: 'invalid_token',
+          message: `Entra ID token was not issued for the backend API (expected audience ${ENTRA_API_AUDIENCE})`,
+        });
       }
 
       let keycloakToken;

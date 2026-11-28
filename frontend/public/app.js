@@ -166,8 +166,10 @@ async function init() {
   $('public-btn').addEventListener('click', () => callApi('/api/public', false));
   $('protected-btn').addEventListener('click', () => callApi('/api/protected', true));
 
-  if (!config.tenantId || !config.clientId) {
-    showResult('Configuration missing', false, 'Set ENTRA_TENANT_ID and ENTRA_CLIENT_ID in .env and restart.');
+  const placeholder = /^(0{8}-0{4}-0{4}-0{4}-0{12})?$/;
+  if (placeholder.test(config.tenantId) || placeholder.test(config.clientId)) {
+    showResult('Configuration missing', false,
+      'Set ENTRA_TENANT_ID and ENTRA_FRONTEND_CLIENT_ID in .env (see README) and run "docker compose up -d".');
   }
 
   try {

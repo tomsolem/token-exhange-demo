@@ -7,7 +7,7 @@ server {
     location = /config.json {
         default_type application/json;
         add_header Cache-Control "no-store";
-        return 200 '{"tenantId":"${ENTRA_TENANT_ID}","clientId":"${ENTRA_CLIENT_ID}","apiScope":"${ENTRA_API_SCOPE}"}';
+        return 200 '{"tenantId":"${ENTRA_TENANT_ID}","clientId":"${ENTRA_FRONTEND_CLIENT_ID}","apiScope":"${ENTRA_API_SCOPE}"}';
     }
 
     # Same-origin proxy to the API gateway.
