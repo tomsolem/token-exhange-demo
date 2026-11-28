@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keycloak Token Exchange Demo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Keycloak Token Exchange Demo</h1>
+    <p class="subtitle">Entra ID &rarr; Gateway &rarr; Keycloak token exchange &rarr; Backend</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Sign in with Microsoft Entra ID</h2>
+      <p id="user-status">Not signed in.</p>
+      <div class="buttons">
+        <button id="login-btn">Sign in with Entra ID</button>
+        <button id="logout-btn" class="secondary" hidden>Sign out</button>
+      </div>
+      <details id="entra-token-details" hidden>
+        <summary>Entra ID access token claims (sent to the gateway)</summary>
+        <pre id="entra-token-claims"></pre>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>2. Call the backend through the gateway</h2>
+      <div class="buttons">
+        <button id="public-btn">Call public endpoint</button>
+        <button id="protected-btn">Call protected endpoint</button>
+      </div>
+      <p class="hint">
+        The protected call sends the Entra ID token to the gateway, which exchanges it at Keycloak for a
+        Keycloak token before calling the backend.
+      </p>
+      <div id="result" class="result" hidden>
+        <div id="result-status"></div>
+        <pre id="result-body"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
