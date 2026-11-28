@@ -85,7 +85,7 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'GET' && pathname === '/protected') {
     const auth = req.headers.authorization || '';
-    const match = auth.match(/^Bearer\s+(.+)$/i);
+    const match = auth.match(/^Bearer\s+(\S+)$/i);
     if (!match) {
       res.setHeader('WWW-Authenticate', 'Bearer');
       return send(res, 401, { error: 'unauthorized', message: 'Missing bearer token' });

@@ -112,7 +112,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && pathname === '/api/protected') {
-      const match = (req.headers.authorization || '').match(/^Bearer\s+(.+)$/i);
+      const match = (req.headers.authorization || '').match(/^Bearer\s+(\S+)$/i);
       if (!match) {
         return send(res, 401, { error: 'unauthorized', message: 'Missing Entra ID bearer token' });
       }
